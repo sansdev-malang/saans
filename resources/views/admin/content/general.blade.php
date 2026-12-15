@@ -15,7 +15,7 @@
     </div>
 
     <!-- Form Card -->
-    <form action="{{ route('admin.general.update') }}" method="POST" class="space-y-6">
+    <form action="{{ route('admin.general.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
         <!-- General Info Card (Shadcn style) -->
@@ -64,6 +64,37 @@
                     <label for="press_phone" class="block text-xs font-semibold text-zinc-700">Nomor Telepon / WhatsApp</label>
                     <input type="text" id="press_phone" name="press_phone" value="{{ old('press_phone', $site['press_phone'] ?? '') }}" class="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950">
                     <p class="text-[11px] text-zinc-400">Contoh: (0341) 404000 atau +62 812-3456-7890</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Favicon Card -->
+        @php
+            $currentFavicon = old('favicon', $site['favicon'] ?? 'images/header.png');
+            $faviconPreviewUrl = \Illuminate\Support\Str::startsWith($currentFavicon, ['http://', 'https://'])
+                ? $currentFavicon
+                : asset($currentFavicon);
+        @endphp
+        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs space-y-5">
+            <h2 class="text-sm font-semibold text-zinc-900 border-b border-zinc-100 pb-3">Favicon Website</h2>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 p-2 shadow-2xs">
+                    <img src="{{ $faviconPreviewUrl }}" alt="Preview Favicon" class="h-10 w-10 object-contain">
+                </div>
+
+                <div class="grid flex-1 grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-1.5">
+                        <label for="favicon_file" class="block text-xs font-semibold text-zinc-700">Unggah Favicon Baru</label>
+                        <input type="file" id="favicon_file" name="favicon_file" accept=".ico,.png,.svg,.jpg,.jpeg,.webp" class="block w-full text-xs text-zinc-600 file:mr-3 file:rounded-lg file:border file:border-zinc-200 file:bg-zinc-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-100 cursor-pointer">
+                        <p class="text-[11px] text-zinc-400">Format: PNG, ICO, SVG, atau WEBP (maks. 2 MB). Disarankan rasio 1:1.</p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="favicon" class="block text-xs font-semibold text-zinc-700">Path / URL Favicon</label>
+                        <input type="text" id="favicon" name="favicon" value="{{ $currentFavicon }}" placeholder="images/header.png" class="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950">
+                        <p class="text-[11px] text-zinc-400">Otomatis terisi saat mengunggah file baru, atau isi path manual.</p>
+                    </div>
                 </div>
             </div>
         </div>

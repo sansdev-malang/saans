@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Content;
+use App\Support\ComingSoon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ContentController extends Controller
 {
@@ -85,7 +87,22 @@ class ContentController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'press_email' => ['nullable', 'email', 'max:255'],
             'press_phone' => ['nullable', 'string', 'max:50'],
+            'favicon' => ['nullable', 'string', 'max:255'],
+            'favicon_file' => ['nullable', 'file', 'mimes:ico,png,svg,jpg,jpeg,webp', 'max:2048'],
         ]);
+
+        $favicon = $validated['favicon'] ?? config('glowtide.site.favicon', 'images/header.png');
+
+        if ($request->hasFile('favicon_file') && $request->file('favicon_file')->isValid()) {
+            $file = $request->file('favicon_file');
+            $extension = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $filename = 'favicon_'.date('Ymd_His').'_'.Str::random(5).'.'.$extension;
+            $file->move(public_path('images'), $filename);
+            $favicon = 'images/'.$filename;
+        }
+
+        unset($validated['favicon_file']);
+        $validated['favicon'] = $favicon ?: 'images/header.png';
 
         Content::set('site', $validated, 'general');
 
@@ -484,5 +501,53 @@ class ContentController extends Controller
 
         return redirect()->route('admin.navbar')
             ->with('status', 'Menu Navigasi (Navbar) berhasil diperbarui.');
+    }
+
+    /**
+     * 10. Pengaturan Halaman Coming Soon (Shader)
+     */
+    public function comingSoon(): View
+    {
+        $comingSoon = ComingSoon::settings();
+        $statusInfo = ComingSoon::statusInfo();
+
+        return view('admin.content.coming-soon', compact('comingSoon', 'statusInfo'));
+    }
+
+    public function updateComingSoon(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'enabled' => ['nullable', 'boolean'],
+            'active_from' => ['nullable', 'date'],
+            'active_until' => ['nullable', 'date', 'after_or_equal:active_from'],
+            'badge_text' => ['required', 'string', 'max:60'],
+            'title' => ['required', 'string', 'max:200'],
+            'subtitle' => ['nullable', 'string', 'max:500'],
+            'shader_palette' => ['required', Rule::in(['aurora', 'nebula', 'ember'])],
+        ]);
+
+        $data = [
+            'enabled' => $request->boolean('enabled'),
+            'active_from' => ! empty($validated['active_from']) ? $validated['active_from'] : null,
+            'active_until' => ! empty($validated['active_until']) ? $validated['active_until'] : null,
+            'badge_text' => $validated['badge_text'],
+            'title' => $validated['title'],
+            'subtitle' => $validated['subtitle'] ?? '',
+            'shader_palette' => $validated['shader_palette'],
+        ];
+
+        Content::set('coming_soon', $data, 'general');
+
+        return redirect()->route('admin.coming-soon')
+            ->with('status', 'Pengaturan halaman Coming Soon berhasil diperbarui.');
+    }
+
+    public function previewComingSoon(): View
+    {
+        $comingSoon = ComingSoon::settings();
+        $site = config('glowtide.site', []);
+        $isPreview = true;
+
+        return view('coming-soon', compact('comingSoon', 'site', 'isPreview'));
     }
 }

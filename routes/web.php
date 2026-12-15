@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -27,6 +28,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/general', [ContentController::class, 'general'])->name('general');
     Route::post('/general', [ContentController::class, 'updateGeneral'])->name('general.update');
 
+    Route::get('/coming-soon', [ContentController::class, 'comingSoon'])->name('coming-soon');
+    Route::post('/coming-soon', [ContentController::class, 'updateComingSoon'])->name('coming-soon.update');
+    Route::get('/coming-soon/preview', [ContentController::class, 'previewComingSoon'])->name('coming-soon.preview');
+
     Route::get('/programme', [ContentController::class, 'programme'])->name('programme');
     Route::post('/programme', [ContentController::class, 'updateProgramme'])->name('programme.update');
 
@@ -47,4 +52,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/faqs', [ContentController::class, 'faqs'])->name('faqs');
     Route::post('/faqs', [ContentController::class, 'updateFaqs'])->name('faqs.update');
+
+    Route::get('/account', [AccountController::class, 'edit'])->name('account');
+    Route::post('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile');
+    Route::post('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');
 });

@@ -2,17 +2,42 @@
 
 Landing page festival cahaya SAANS, dibangun ulang dari satu file HTML menjadi project Laravel.
 
-## Menjalankan
+## Instalasi
+
+Pastikan sudah terpasang **PHP (^8.3)**, **Composer**, **Node.js & npm**, serta database yang dikonfigurasi di `.env`.
 
 ```bash
+# 1. Install dependensi PHP
 composer install
+
+# 2. Salin file environment & generate app key
 cp .env.example .env
 php artisan key:generate
+
+# 3. Sesuaikan konfigurasi database di .env, lalu jalankan migrasi & seeder
+php artisan migrate --seed
+
+# 4. Install dependensi frontend & build aset Vite
+npm install
+npm run build
+```
+
+## Menjalankan Aplikasi
+
+```bash
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000. Tidak perlu `npm install` atau build Vite: CSS dan JS ada di `public/`,
-dan GSAP / Lenis dimuat dari CDN seperti di versi aslinya.
+Buka `http://127.0.0.1:8000` di browser.
+
+> Jika sedang mengembangkan frontend (Tailwind/Vite), jalankan `npm run dev` (atau `composer run dev`) agar perubahan aset otomatis ter-compile.
+
+## Login Panel Admin
+
+Akses `http://127.0.0.1:8000/login` menggunakan akun default yang dibuat oleh `AdminUserSeeder`:
+
+- **Email:** `admin@saans.sch.id`
+- **Password:** `password`
 
 ## Struktur
 

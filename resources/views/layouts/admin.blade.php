@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Dashboard') — SAANS</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/header.png') }}">
+    @php
+        $siteFavicon = config('glowtide.site.favicon', 'images/header.png');
+        $faviconUrl = \Illuminate\Support\Str::startsWith($siteFavicon, ['http://', 'https://']) ? $siteFavicon : asset($siteFavicon);
+    @endphp
+    <link rel="icon" href="{{ $faviconUrl }}">
 
     <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,6 +110,18 @@
                         </svg>
                         <span>Identitas & Kontak</span>
                     </a>
+
+                    <a href="{{ route('admin.coming-soon') }}" class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 font-medium transition-colors {{ request()->routeIs('admin.coming-soon*') ? 'bg-zinc-900 text-white shadow-xs font-semibold' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900' }}">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.coming-soon*') ? 'text-white' : 'text-zinc-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414"/>
+                            </svg>
+                            <span>Coming Soon</span>
+                        </span>
+                        @if (\App\Support\ComingSoon::isActive())
+                            <span class="h-2 w-2 rounded-full bg-emerald-500" title="Coming Soon Aktif"></span>
+                        @endif
+                    </a>
                 </div>
             </div>
 
@@ -170,20 +186,33 @@
                 </div>
             </div>
 
+            <!-- Group 5: Pengaturan -->
+            <div>
+                <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Pengaturan</p>
+                <div class="space-y-0.5">
+                    <a href="{{ route('admin.account') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition-colors {{ request()->routeIs('admin.account*') ? 'bg-zinc-900 text-white shadow-xs font-semibold' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900' }}">
+                        <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.account*') ? 'text-white' : 'text-zinc-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span>Akun Admin</span>
+                    </a>
+                </div>
+            </div>
+
         </nav>
 
         <!-- User Profile Card -->
         <div class="p-3 border-t border-zinc-100 bg-zinc-50/50">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <a href="{{ route('admin.account') }}" class="flex items-center gap-2.5 min-w-0 group" title="Pengaturan Akun Admin">
                     <div class="h-8 w-8 rounded-full bg-zinc-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
                     </div>
                     <div class="min-w-0">
-                        <p class="text-xs font-semibold text-zinc-900 truncate">{{ auth()->user()->name ?? 'Administrator' }}</p>
+                        <p class="text-xs font-semibold text-zinc-900 truncate group-hover:underline">{{ auth()->user()->name ?? 'Administrator' }}</p>
                         <p class="text-[10px] text-zinc-400 truncate">{{ auth()->user()->email ?? 'admin@saans.sch.id' }}</p>
                     </div>
-                </div>
+                </a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" title="Keluar / Logout" class="h-7 w-7 rounded-md flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 transition-colors">

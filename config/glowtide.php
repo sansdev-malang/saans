@@ -9,6 +9,16 @@ return [
         'email' => 'hello@saans.org',
         'press_email' => 'info@saans.sch.id',
         'press_phone' => '(0341) 404000',
+        'favicon' => 'images/header.png',
+    ],
+    'coming_soon' => [
+        'enabled' => false,
+        'active_from' => null,
+        'active_until' => null,
+        'badge_text' => 'Segera Hadir',
+        'title' => 'Sesuatu yang Bermakna Sedang Disiapkan',
+        'subtitle' => 'Website resmi Sekolah Alam Anak Saleh (SAANS) Malang sedang dalam tahap pembaruan untuk menghadirkan pengalaman yang lebih baik.',
+        'shader_palette' => 'aurora',
     ],
     'navbar' => [
         'links' => [

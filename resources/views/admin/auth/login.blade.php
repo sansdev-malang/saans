@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk — Panel Admin SAANS</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/header.png') }}">
+    @php
+        $siteFavicon = config('glowtide.site.favicon', 'images/header.png');
+        $faviconUrl = \Illuminate\Support\Str::startsWith($siteFavicon, ['http://', 'https://']) ? $siteFavicon : asset($siteFavicon);
+    @endphp
+    <link rel="icon" href="{{ $faviconUrl }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -100,7 +104,7 @@
         </form>
 
         <!-- Quick Demo Credentials Hint -->
-        <div class="mt-6 border-t border-zinc-100 pt-5">
+        <!-- <div class="mt-6 border-t border-zinc-100 pt-5">
             <div class="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3.5 text-xs text-zinc-600">
                 <div class="flex items-center gap-1.5 font-semibold text-zinc-800 mb-1">
                     <svg class="h-3.5 w-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -111,7 +115,7 @@
                     <div>Password: <strong class="text-zinc-700">password</strong></div>
                 </div>
             </div>
-        </div>
+        </div> -->
     </div>
 
     <!-- Back to public home -->
