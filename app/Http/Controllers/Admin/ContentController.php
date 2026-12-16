@@ -547,7 +547,7 @@ class ContentController extends Controller
             'logo_bg' => ['nullable', Rule::in(['white', 'dark', 'glass', 'transparent'])],
             'logo_file' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg,webp', 'max:10240'],
             'social_links' => ['nullable', 'array'],
-            'social_links.*.platform' => ['nullable', Rule::in(['instagram', 'facebook', 'youtube', 'tiktok', 'whatsapp', 'x', 'website'])],
+            'social_links.*.platform' => ['nullable', Rule::in(['instagram', 'facebook', 'youtube', 'tiktok', 'whatsapp', 'threads', 'website'])],
             'social_links.*.label' => ['nullable', 'string', 'max:60'],
             'social_links.*.url' => ['nullable', 'url', 'max:255'],
         ]);
