@@ -49,6 +49,6 @@ class Flayer extends Model
      */
     public function pdfUrl(): string
     {
-        return asset(ltrim(str_replace('public/', '', $this->pdf_path), '/'));
+        return '/'.ltrim(str_replace('public/', '', $this->pdf_path), '/');
     }
 }

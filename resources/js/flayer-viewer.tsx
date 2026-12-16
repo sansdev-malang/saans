@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import * as pdfjsLib from "pdfjs-dist"
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
+import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker"
 import { PageFlip } from "page-flip"
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
+pdfjsLib.GlobalWorkerOptions.workerPort = new PdfWorker()
 
 interface FlayerViewerConfig {
   title: string
@@ -121,7 +121,8 @@ function FlayerFlipbookApp({ config }: { config: FlayerViewerConfig }) {
       } catch (err) {
         if (!cancelled) {
           console.error("[FlayerViewer]", err)
-          setError("Gagal memuat dokumen PDF. Anda tetap dapat mengunduh file PDF melalui tombol di atas.")
+          const detail = err instanceof Error ? err.message : String(err)
+          setError(`Gagal memuat dokumen PDF (${detail}). Anda tetap dapat mengunduh file PDF melalui tombol di atas.`)
           setLoading(false)
         }
       }
