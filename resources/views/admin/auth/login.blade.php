@@ -9,18 +9,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style> body { font-family: 'Inter', sans-serif; } </style>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @font-face {
+            font-family: 'WeghorstItalic';
+            src: url('{{ asset('font/' . rawurlencode('Weghorst-Italic ( Personal Used ).otf')) }}') format('opentype');
+            font-weight: normal;
+            font-style: italic;
+            font-display: swap;
+        }
+        .font-saans-brand { font-family: 'WeghorstItalic', sans-serif; }
+    </style>
 </head>
 <body class="h-full flex items-center justify-center p-4 antialiased text-zinc-900 selection:bg-zinc-900 selection:text-white">
+
+@php
+    $loginLogoUrl = \App\Support\ComingSoon::logoUrl();
+    $loginLogoBg = \App\Support\ComingSoon::settings()['logo_bg'] ?? 'white';
+    $loginLogoClass = match ($loginLogoBg) {
+        'dark' => 'border border-emerald-400/25 bg-emerald-950/95 p-1 shadow-xs',
+        'glass' => 'border border-zinc-200 bg-zinc-900/10 p-1 backdrop-blur-md shadow-xs',
+        'transparent' => 'bg-transparent p-0',
+        default => 'border border-zinc-200 bg-white p-1 shadow-xs',
+    };
+@endphp
 
 <div class="w-full max-w-md">
     <!-- Brand Header -->
     <div class="text-center mb-8">
         <a href="{{ url('/') }}" class="inline-flex items-center gap-3 group">
-            <img src="{{ asset('images/header.png') }}" alt="SAANS Logo" class="h-12 w-12 rounded-full border border-zinc-200 object-contain p-1 bg-white shadow-xs transition-transform group-hover:scale-105">
+            <img src="{{ $loginLogoUrl }}" alt="SAANS Logo" class="h-12 w-12 rounded-full object-contain transition-transform group-hover:scale-105 {{ $loginLogoClass }}">
             <div class="text-left">
-                <span class="block font-bold text-lg tracking-tight text-zinc-900">SAANS</span>
-                <span class="block text-xs text-zinc-500 font-medium -mt-0.5">Sekolah Alam Anak Saleh</span>
+                <span class="block text-2xl leading-none tracking-wide text-zinc-900 font-saans-brand">{{ config('glowtide.site.name', 'SAANS') }}</span>
+                <span class="block text-xs text-zinc-500 font-medium mt-0.5">Sekolah Alam Anak Saleh</span>
             </div>
         </a>
     </div>
@@ -54,9 +75,10 @@
                     type="email"
                     id="email"
                     name="email"
-                    value="{{ old('email', 'admin@saans.sch.id') }}"
+                    value="{{ old('email') }}"
                     required
                     autofocus
+                    autocomplete="email"
                     placeholder="nama@saans.sch.id"
                     class="w-full rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 shadow-2xs transition-colors placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950"
                 >
@@ -71,8 +93,8 @@
                     type="password"
                     id="password"
                     name="password"
-                    value="password"
                     required
+                    autocomplete="current-password"
                     placeholder="••••••••"
                     class="w-full rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 shadow-2xs transition-colors placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950"
                 >
@@ -99,19 +121,6 @@
             </button>
         </form>
 
-        <!-- Quick Demo Credentials Hint -->
-        <!-- <div class="mt-6 border-t border-zinc-100 pt-5">
-            <div class="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3.5 text-xs text-zinc-600">
-                <div class="flex items-center gap-1.5 font-semibold text-zinc-800 mb-1">
-                    <svg class="h-3.5 w-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Akun Default Admin:</span>
-                </div>
-                <div class="flex flex-col gap-0.5 text-zinc-500 font-mono text-[11px]">
-                    <div>Email: <strong class="text-zinc-700">admin@saans.sch.id</strong></div>
-                    <div>Password: <strong class="text-zinc-700">password</strong></div>
-                </div>
-            </div>
-        </div> -->
     </div>
 
     <!-- Back to public home -->
