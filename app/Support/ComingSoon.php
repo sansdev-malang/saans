@@ -25,6 +25,8 @@ class ComingSoon
             'logo' => 'images/header.png',
             'logo_bg' => 'white',
             'social_links' => [],
+            'maps_label' => 'Lihat Lokasi di Google Maps',
+            'maps_url' => '',
         ], config('glowtide.coming_soon', []));
     }
 

@@ -21,6 +21,8 @@
             'logoBg' => $comingSoon['logo_bg'] ?? 'white',
             'images' => $marqueeImages,
             'socialLinks' => $comingSoon['social_links'] ?? [],
+            'mapsLabel' => $comingSoon['maps_label'] ?? 'Lihat Lokasi di Google Maps',
+            'mapsUrl' => $comingSoon['maps_url'] ?? '',
         ];
     @endphp
     <link rel="icon" href="{{ $faviconUrl }}">

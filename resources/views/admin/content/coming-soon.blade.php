@@ -295,6 +295,47 @@
                         @endforelse
                     </div>
                 </div>
+
+                <!-- Google Maps Button Card -->
+                @php
+                    $currentMapsLabel = old('maps_label', $comingSoon['maps_label'] ?? 'Lihat Lokasi di Google Maps');
+                    $currentMapsUrl = old('maps_url', $comingSoon['maps_url'] ?? '');
+                @endphp
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs space-y-4">
+                    <div class="border-b border-zinc-100 pb-3">
+                        <h2 class="text-sm font-semibold text-zinc-900">Tombol Google Maps</h2>
+                        <p class="text-xs text-zinc-500 mt-0.5">Tombol arah lokasi sekolah yang tampil tepat di bawah tombol-tombol sosial media.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="maps_label" class="block text-xs font-semibold text-zinc-700">Label Tombol</label>
+                            <input
+                                type="text"
+                                id="maps_label"
+                                name="maps_label"
+                                value="{{ $currentMapsLabel }}"
+                                placeholder="Lihat Lokasi di Google Maps"
+                                oninput="syncCsPreview()"
+                                class="h-10 w-full rounded-lg border border-zinc-200 px-3.5 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950"
+                            >
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="maps_url" class="block text-xs font-semibold text-zinc-700">URL Google Maps</label>
+                            <input
+                                type="url"
+                                id="maps_url"
+                                name="maps_url"
+                                value="{{ $currentMapsUrl }}"
+                                placeholder="https://maps.google.com/..."
+                                oninput="syncCsPreview()"
+                                class="h-10 w-full rounded-lg border border-zinc-200 px-3.5 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950"
+                            >
+                            <p class="text-[11px] text-zinc-400">Kosongkan jika tidak ingin menampilkan tombol Google Maps.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Right Column: Sticky Live Preview Card -->
@@ -332,6 +373,13 @@
                                 @foreach ($socialLinks as $link)
                                     <span class="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-medium text-white">{{ $link['label'] ?? '' }}</span>
                                 @endforeach
+                            </div>
+
+                            <div id="cs-live-maps" class="mt-2.5 {{ empty($currentMapsUrl) ? 'hidden' : '' }}">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[10px] font-semibold text-white">
+                                    <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <span id="cs-live-maps-label">{{ $currentMapsLabel }}</span>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -558,6 +606,17 @@
             socialsWrap.innerHTML = labels
                 .map((lbl) => `<span class="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-medium text-white">${lbl.replace(/</g, '&lt;')}</span>`)
                 .join('');
+        }
+
+        const mapsUrlVal = (document.getElementById('maps_url')?.value || '').trim();
+        const mapsLabelVal = (document.getElementById('maps_label')?.value || '').trim() || 'Lihat Lokasi di Google Maps';
+        const mapsWrap = document.getElementById('cs-live-maps');
+        const mapsLabelEl = document.getElementById('cs-live-maps-label');
+        if (mapsWrap) {
+            mapsWrap.classList.toggle('hidden', mapsUrlVal === '');
+        }
+        if (mapsLabelEl) {
+            mapsLabelEl.textContent = mapsLabelVal;
         }
     }
 

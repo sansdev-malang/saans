@@ -550,6 +550,8 @@ class ContentController extends Controller
             'social_links.*.platform' => ['nullable', Rule::in(['instagram', 'facebook', 'youtube', 'tiktok', 'whatsapp', 'threads', 'website'])],
             'social_links.*.label' => ['nullable', 'string', 'max:60'],
             'social_links.*.url' => ['nullable', 'url', 'max:255'],
+            'maps_label' => ['nullable', 'string', 'max:80'],
+            'maps_url' => ['nullable', 'url', 'max:500'],
         ]);
 
         $logo = trim((string) ($validated['logo'] ?? '')) ?: (ComingSoon::settings()['logo'] ?? 'images/header.png');
@@ -589,6 +591,8 @@ class ContentController extends Controller
             'logo' => $logo,
             'logo_bg' => $validated['logo_bg'] ?? 'white',
             'social_links' => $socialLinks,
+            'maps_label' => trim((string) ($validated['maps_label'] ?? '')) ?: 'Lihat Lokasi di Google Maps',
+            'maps_url' => trim((string) ($validated['maps_url'] ?? '')),
         ];
 
         Content::set('coming_soon', $data, 'general');
