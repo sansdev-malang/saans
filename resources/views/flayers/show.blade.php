@@ -22,10 +22,21 @@
 </head>
 <body class="min-h-full bg-zinc-950 text-white antialiased">
 
+    @php
+        $flayerLogoUrl = \App\Support\ComingSoon::logoUrl();
+        $flayerLogoBg = \App\Support\ComingSoon::settings()['logo_bg'] ?? 'white';
+        $flayerLogoClass = match ($flayerLogoBg) {
+            'dark' => 'border border-emerald-400/25 bg-emerald-950/95 p-1 shadow-lg',
+            'glass' => 'border border-white/25 bg-white/15 p-1 backdrop-blur-md shadow-lg',
+            'transparent' => 'bg-transparent p-0',
+            default => 'border border-white/25 bg-white/95 p-1 shadow-lg',
+        };
+    @endphp
+
     <header class="border-b border-white/10 bg-zinc-950/90 backdrop-blur-md sticky top-0 z-30">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
             <a href="{{ url('/') }}" class="inline-flex items-center gap-3">
-                <img src="{{ \App\Support\ComingSoon::logoUrl() }}" alt="SAANS" class="h-9 w-9 rounded-full border border-white/15 bg-white/95 object-contain p-1">
+                <img src="{{ $flayerLogoUrl }}" alt="SAANS" class="h-10 w-10 rounded-full object-contain {{ $flayerLogoClass }}">
                 <div>
                     <span class="block text-lg leading-none tracking-wide text-white" style="font-family: 'WeghorstItalic', sans-serif;">{{ config('glowtide.site.name', 'SAANS') }}</span>
                     <span class="block text-[10px] text-zinc-400">Flayer &amp; Tabloid Digital</span>
