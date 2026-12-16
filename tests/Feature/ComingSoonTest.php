@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\ComingSoon;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -55,7 +56,7 @@ class ComingSoonTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('coming-soon');
         $response->assertSee('Website Baru Sedang Disiapkan');
-        $response->assertSee('shader-canvas');
+        $response->assertSee('coming-soon-root');
         $response->assertDontSee('Login Admin');
         $response->assertDontSee('Panel Admin');
     }
@@ -101,7 +102,7 @@ class ComingSoonTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/coming-soon')
             ->assertStatus(200)
-            ->assertSee('Halaman Coming Soon (Shader)');
+            ->assertSee('Manajemen Halaman Coming Soon');
 
         $this->actingAs($this->admin)
             ->get('/admin/coming-soon/preview')
@@ -119,6 +120,13 @@ class ComingSoonTest extends TestCase
                 'title' => 'Pembaruan Sistem SAANS',
                 'subtitle' => 'Kami sedang meningkatkan layanan.',
                 'shader_palette' => 'nebula',
+                'social_links' => [
+                    [
+                        'platform' => 'instagram',
+                        'label' => 'Instagram',
+                        'url' => 'https://instagram.com/saansmalang',
+                    ],
+                ],
             ]);
 
         $response->assertRedirect('/admin/coming-soon');
@@ -130,5 +138,68 @@ class ComingSoonTest extends TestCase
         $this->assertSame('2026-12-25T17:00', $saved['active_until']);
         $this->assertSame('Dalam Pemeliharaan', $saved['badge_text']);
         $this->assertSame('nebula', $saved['shader_palette']);
+        $this->assertCount(1, $saved['social_links']);
+        $this->assertSame('instagram', $saved['social_links'][0]['platform']);
+        $this->assertSame('https://instagram.com/saansmalang', $saved['social_links'][0]['url']);
+    }
+
+    public function test_admin_can_update_coming_soon_gallery_independently(): void
+    {
+        Content::set('shots', [['img' => 'images/main-only.jpg', 'caption' => 'Main Gallery']], 'gallery');
+
+        $file = UploadedFile::fake()->image('cs-photo.jpg', 800, 600);
+
+        $response = $this->actingAs($this->admin)
+            ->withoutMiddleware(PreventRequestForgery::class)
+            ->post('/admin/coming-soon/gallery', [
+                'images' => [
+                    [
+                        'existing_img' => '',
+                        'new_img' => $file,
+                        'alt' => 'Foto Khusus Coming Soon',
+                    ],
+                ],
+            ]);
+
+        $response->assertRedirect('/admin/coming-soon');
+        $response->assertSessionHas('status');
+
+        $savedComingSoonImages = Content::get('coming_soon_images');
+        $this->assertCount(1, $savedComingSoonImages);
+        $this->assertSame('Foto Khusus Coming Soon', $savedComingSoonImages[0]['alt']);
+        $this->assertStringStartsWith('images/coming_soon_', $savedComingSoonImages[0]['img']);
+
+        $mainGallery = Content::get('shots');
+        $this->assertSame('images/main-only.jpg', $mainGallery[0]['img']);
+
+        @unlink(public_path($savedComingSoonImages[0]['img']));
+    }
+
+    public function test_admin_can_upload_coming_soon_logo(): void
+    {
+        $logoFile = UploadedFile::fake()->image('cs-logo.png', 200, 200);
+
+        $response = $this->actingAs($this->admin)
+            ->withoutMiddleware(PreventRequestForgery::class)
+            ->post('/admin/coming-soon', [
+                'enabled' => '1',
+                'badge_text' => 'Segera Hadir',
+                'title' => 'Coming Soon SAANS',
+                'subtitle' => 'Deskripsi singkat.',
+                'shader_palette' => 'aurora',
+                'logo_bg' => 'transparent',
+                'logo_file' => $logoFile,
+            ]);
+
+        $response->assertRedirect('/admin/coming-soon');
+        $response->assertSessionHas('status');
+
+        $saved = Content::get('coming_soon');
+        $this->assertSame('transparent', $saved['logo_bg']);
+        $this->assertStringStartsWith('images/coming_soon_logo_', $saved['logo']);
+        $this->assertStringEndsWith('.png', $saved['logo']);
+        $this->assertFileExists(public_path($saved['logo']));
+
+        @unlink(public_path($saved['logo']));
     }
 }

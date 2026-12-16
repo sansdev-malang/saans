@@ -30,6 +30,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/coming-soon', [ContentController::class, 'comingSoon'])->name('coming-soon');
     Route::post('/coming-soon', [ContentController::class, 'updateComingSoon'])->name('coming-soon.update');
+    Route::post('/coming-soon/gallery', [ContentController::class, 'updateComingSoonGallery'])->name('coming-soon.gallery.update');
     Route::get('/coming-soon/preview', [ContentController::class, 'previewComingSoon'])->name('coming-soon.preview');
 
     Route::get('/programme', [ContentController::class, 'programme'])->name('programme');

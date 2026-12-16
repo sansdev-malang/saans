@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Support\ComingSoon;
+use App\Support\SiteFavicon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,10 +89,12 @@ class ContentController extends Controller
             'press_email' => ['nullable', 'email', 'max:255'],
             'press_phone' => ['nullable', 'string', 'max:50'],
             'favicon' => ['nullable', 'string', 'max:255'],
-            'favicon_file' => ['nullable', 'file', 'mimes:ico,png,svg,jpg,jpeg,webp', 'max:2048'],
+            'favicon_bg' => ['nullable', Rule::in(['transparent', 'white', 'dark'])],
+            'favicon_file' => ['nullable', 'file', 'mimes:ico,png,svg,jpg,jpeg,webp', 'max:10240'],
         ]);
 
         $favicon = $validated['favicon'] ?? config('glowtide.site.favicon', 'images/header.png');
+        $faviconBg = $validated['favicon_bg'] ?? config('glowtide.site.favicon_bg', 'transparent');
 
         if ($request->hasFile('favicon_file') && $request->file('favicon_file')->isValid()) {
             $file = $request->file('favicon_file');
@@ -103,6 +106,8 @@ class ContentController extends Controller
 
         unset($validated['favicon_file']);
         $validated['favicon'] = $favicon ?: 'images/header.png';
+        $validated['favicon_bg'] = $faviconBg;
+        $validated['favicon_rendered'] = SiteFavicon::generateWithBackground($validated['favicon'], $faviconBg);
 
         Content::set('site', $validated, 'general');
 
@@ -510,12 +515,26 @@ class ContentController extends Controller
     {
         $comingSoon = ComingSoon::settings();
         $statusInfo = ComingSoon::statusInfo();
+        $galleryImages = ComingSoon::images();
 
-        return view('admin.content.coming-soon', compact('comingSoon', 'statusInfo'));
+        return view('admin.content.coming-soon', compact('comingSoon', 'statusInfo', 'galleryImages'));
     }
 
     public function updateComingSoon(Request $request): RedirectResponse
     {
+        if ($request->hasFile('logo_file') && ! $request->file('logo_file')->isValid()) {
+            $failedFile = $request->file('logo_file');
+            logger()->warning('Coming soon logo upload failed', [
+                'error_code' => $failedFile->getError(),
+                'error_message' => $failedFile->getErrorMessage(),
+                'tmp_dir' => sys_get_temp_dir(),
+            ]);
+
+            return back()
+                ->withInput($request->except('logo_file'))
+                ->withErrors(['logo_file' => 'Upload logo gagal: '.$failedFile->getErrorMessage()]);
+        }
+
         $validated = $request->validate([
             'enabled' => ['nullable', 'boolean'],
             'active_from' => ['nullable', 'date'],
@@ -524,7 +543,40 @@ class ContentController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:500'],
             'shader_palette' => ['required', Rule::in(['aurora', 'nebula', 'ember'])],
+            'logo' => ['nullable', 'string', 'max:255'],
+            'logo_bg' => ['nullable', Rule::in(['white', 'dark', 'glass', 'transparent'])],
+            'logo_file' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg,webp', 'max:10240'],
+            'social_links' => ['nullable', 'array'],
+            'social_links.*.platform' => ['nullable', Rule::in(['instagram', 'facebook', 'youtube', 'tiktok', 'whatsapp', 'x', 'website'])],
+            'social_links.*.label' => ['nullable', 'string', 'max:60'],
+            'social_links.*.url' => ['nullable', 'url', 'max:255'],
         ]);
+
+        $logo = trim((string) ($validated['logo'] ?? '')) ?: (ComingSoon::settings()['logo'] ?? 'images/header.png');
+
+        if ($request->hasFile('logo_file') && $request->file('logo_file')->isValid()) {
+            $file = $request->file('logo_file');
+            $extension = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $filename = 'coming_soon_logo_'.date('Ymd_His').'_'.Str::random(5).'.'.$extension;
+            $file->move(public_path('images'), $filename);
+            $logo = 'images/'.$filename;
+        }
+
+        $socialLinks = [];
+        foreach ($request->input('social_links', []) as $link) {
+            $url = trim((string) ($link['url'] ?? ''));
+            $label = trim((string) ($link['label'] ?? ''));
+
+            if ($url === '' || $label === '') {
+                continue;
+            }
+
+            $socialLinks[] = [
+                'platform' => $link['platform'] ?? 'website',
+                'label' => $label,
+                'url' => $url,
+            ];
+        }
 
         $data = [
             'enabled' => $request->boolean('enabled'),
@@ -534,12 +586,52 @@ class ContentController extends Controller
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? '',
             'shader_palette' => $validated['shader_palette'],
+            'logo' => $logo,
+            'logo_bg' => $validated['logo_bg'] ?? 'white',
+            'social_links' => $socialLinks,
         ];
 
         Content::set('coming_soon', $data, 'general');
 
         return redirect()->route('admin.coming-soon')
             ->with('status', 'Pengaturan halaman Coming Soon berhasil diperbarui.');
+    }
+
+    public function updateComingSoonGallery(Request $request): RedirectResponse
+    {
+        $items = $request->input('images', []);
+        $formatted = [];
+
+        foreach ($items as $index => $item) {
+            $hasUpload = $request->hasFile("images.{$index}.new_img");
+            if (empty($item['existing_img']) && empty($item['img_url']) && ! $hasUpload) {
+                continue;
+            }
+
+            $img = $item['existing_img'] ?? '';
+            if ($hasUpload) {
+                $uploaded = $this->handleImageUpload($request->file("images.{$index}.new_img"), 'coming_soon');
+                if ($uploaded) {
+                    $img = $uploaded;
+                }
+            } elseif (! empty($item['img_url'])) {
+                $img = trim((string) $item['img_url']);
+            }
+
+            if ($img === '') {
+                continue;
+            }
+
+            $formatted[] = [
+                'img' => $img,
+                'alt' => trim((string) ($item['alt'] ?? '')) ?: 'SAANS Coming Soon',
+            ];
+        }
+
+        Content::set('coming_soon_images', $formatted, 'coming_soon');
+
+        return redirect()->route('admin.coming-soon')
+            ->with('status', 'Galeri foto Coming Soon berhasil diperbarui.');
     }
 
     public function previewComingSoon(): View

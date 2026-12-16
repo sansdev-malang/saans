@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class ComingSoon
 {
@@ -21,6 +22,9 @@ class ComingSoon
             'title' => 'Sesuatu yang Bermakna Sedang Disiapkan',
             'subtitle' => 'Website resmi Sekolah Alam Anak Saleh (SAANS) Malang sedang dalam tahap pembaruan untuk menghadirkan pengalaman yang lebih baik.',
             'shader_palette' => 'aurora',
+            'logo' => 'images/header.png',
+            'logo_bg' => 'white',
+            'social_links' => [],
         ], config('glowtide.coming_soon', []));
     }
 
@@ -94,5 +98,61 @@ class ComingSoon
             'label' => 'Sedang Aktif',
             'tone' => 'emerald',
         ];
+    }
+
+    /**
+     * Get the raw coming soon gallery items.
+     *
+     * @return array<int, array{img: string, alt: string}>
+     */
+    public static function images(): array
+    {
+        $items = config('glowtide.coming_soon_images', []);
+
+        return is_array($items) ? array_values($items) : [];
+    }
+
+    /**
+     * Get the coming soon gallery items formatted for EdgeBlurMarqueeHero.
+     *
+     * @return array<int, array{src: string, alt: string}>
+     */
+    public static function marqueeImages(): array
+    {
+        $result = [];
+
+        foreach (static::images() as $item) {
+            if (empty($item['img'])) {
+                continue;
+            }
+
+            $img = (string) $item['img'];
+            $src = Str::startsWith($img, ['http://', 'https://'])
+                ? $img
+                : asset(ltrim(str_replace('public/', '', $img), '/'));
+
+            $result[] = [
+                'src' => $src,
+                'alt' => (string) ($item['alt'] ?? 'SAANS'),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Resolve the logo URL for the coming soon page.
+     */
+    public static function logoUrl(): string
+    {
+        $logo = trim((string) (static::settings()['logo'] ?? ''));
+
+        if ($logo === '') {
+            $logo = 'images/header.png';
+        }
+
+        return Str::startsWith($logo, ['http://', 'https://'])
+            ? $logo
+            : asset(ltrim(str_replace('public/', '', $logo), '/'));
     }
 }

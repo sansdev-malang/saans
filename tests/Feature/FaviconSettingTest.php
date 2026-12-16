@@ -87,4 +87,30 @@ class FaviconSettingTest extends TestCase
             ->assertStatus(200)
             ->assertSee('images/custom-tab-icon.png');
     }
+
+    public function test_admin_can_set_dark_green_favicon_background(): void
+    {
+        $response = $this->actingAs($this->admin)
+            ->withoutMiddleware(PreventRequestForgery::class)
+            ->post('/admin/general', [
+                'name' => 'SAANS',
+                'title' => 'Sekolah Alam Anak Saleh',
+                'description' => 'Deskripsi sekolah.',
+                'email' => 'info@saans.sch.id',
+                'favicon' => 'images/header.png',
+                'favicon_bg' => 'dark',
+            ]);
+
+        $response->assertRedirect('/admin/general');
+
+        $saved = Content::get('site');
+        $this->assertSame('dark', $saved['favicon_bg']);
+        $this->assertNotEmpty($saved['favicon_rendered']);
+        $this->assertFileExists(public_path($saved['favicon_rendered']));
+
+        $svgContent = file_get_contents(public_path($saved['favicon_rendered']));
+        $this->assertStringContainsString('#022C22', $svgContent);
+
+        @unlink(public_path($saved['favicon_rendered']));
+    }
 }

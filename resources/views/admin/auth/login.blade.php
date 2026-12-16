@@ -4,11 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk — Panel Admin SAANS</title>
-    @php
-        $siteFavicon = config('glowtide.site.favicon', 'images/header.png');
-        $faviconUrl = \Illuminate\Support\Str::startsWith($siteFavicon, ['http://', 'https://']) ? $siteFavicon : asset($siteFavicon);
-    @endphp
-    <link rel="icon" href="{{ $faviconUrl }}">
+    <link rel="icon" href="{{ \App\Support\SiteFavicon::url() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

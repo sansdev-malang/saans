@@ -10,6 +10,8 @@ return [
         'press_email' => 'info@saans.sch.id',
         'press_phone' => '(0341) 404000',
         'favicon' => 'images/header.png',
+        'favicon_bg' => 'transparent',
+        'favicon_rendered' => null,
     ],
     'coming_soon' => [
         'enabled' => false,
@@ -19,6 +21,18 @@ return [
         'title' => 'Sesuatu yang Bermakna Sedang Disiapkan',
         'subtitle' => 'Website resmi Sekolah Alam Anak Saleh (SAANS) Malang sedang dalam tahap pembaruan untuk menghadirkan pengalaman yang lebih baik.',
         'shader_palette' => 'aurora',
+        'logo' => 'images/header.png',
+        'logo_bg' => 'white',
+        'social_links' => [],
+    ],
+    'coming_soon_images' => [
+        ['img' => 'images/hero.jpg', 'alt' => 'Kegiatan belajar di alam SAANS'],
+        ['img' => 'images/hero2.jpg', 'alt' => 'Aktivitas siswa Sekolah Alam Anak Saleh'],
+        ['img' => 'images/hero3.jpg', 'alt' => 'Pembelajaran luar ruang SAANS'],
+        ['img' => 'images/paud.jpg', 'alt' => 'Jenjang PAUD Sekolah Alam Anak Saleh'],
+        ['img' => 'images/sd.jpg', 'alt' => 'Jenjang SD Sekolah Alam Anak Saleh'],
+        ['img' => 'images/smp.jpg', 'alt' => 'Jenjang SMP Sekolah Alam Anak Saleh'],
+        ['img' => 'images/DSC03946.JPG', 'alt' => 'Dokumentasi kegiatan siswa SAANS'],
     ],
     'navbar' => [
         'links' => [

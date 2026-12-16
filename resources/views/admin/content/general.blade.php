@@ -71,29 +71,48 @@
         <!-- Favicon Card -->
         @php
             $currentFavicon = old('favicon', $site['favicon'] ?? 'images/header.png');
+            $currentFaviconBg = old('favicon_bg', $site['favicon_bg'] ?? 'transparent');
             $faviconPreviewUrl = \Illuminate\Support\Str::startsWith($currentFavicon, ['http://', 'https://'])
                 ? $currentFavicon
                 : asset($currentFavicon);
+            $faviconPreviewBoxClass = match ($currentFaviconBg) {
+                'white' => 'bg-white border-zinc-200',
+                'dark' => 'bg-emerald-950 border-emerald-800',
+                default => 'bg-zinc-50 border-dashed border-zinc-300',
+            };
         @endphp
         <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs space-y-5">
             <h2 class="text-sm font-semibold text-zinc-900 border-b border-zinc-100 pb-3">Favicon Website</h2>
 
             <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 p-2 shadow-2xs">
-                    <img src="{{ $faviconPreviewUrl }}" alt="Preview Favicon" class="h-10 w-10 object-contain">
+                <div id="favicon-preview-box" class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border p-2 shadow-2xs transition-colors {{ $faviconPreviewBoxClass }}">
+                    <img id="favicon-preview-img" src="{{ $faviconPreviewUrl }}" alt="Preview Favicon" class="h-10 w-10 object-contain">
                 </div>
 
-                <div class="grid flex-1 grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid flex-1 grid-cols-1 md:grid-cols-3 gap-5">
                     <div class="space-y-1.5">
                         <label for="favicon_file" class="block text-xs font-semibold text-zinc-700">Unggah Favicon Baru</label>
-                        <input type="file" id="favicon_file" name="favicon_file" accept=".ico,.png,.svg,.jpg,.jpeg,.webp" class="block w-full text-xs text-zinc-600 file:mr-3 file:rounded-lg file:border file:border-zinc-200 file:bg-zinc-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-100 cursor-pointer">
-                        <p class="text-[11px] text-zinc-400">Format: PNG, ICO, SVG, atau WEBP (maks. 2 MB). Disarankan rasio 1:1.</p>
+                        <input type="file" id="favicon_file" name="favicon_file" accept=".ico,.png,.svg,.jpg,.jpeg,.webp" onchange="previewFaviconUpload(this)" class="block w-full text-xs text-zinc-600 file:mr-3 file:rounded-lg file:border file:border-zinc-200 file:bg-zinc-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-100 cursor-pointer">
+                        <p class="text-[11px] text-zinc-400">Format: PNG, ICO, SVG, atau WEBP (maks. 10 MB).</p>
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="favicon" class="block text-xs font-semibold text-zinc-700">Path / URL Favicon</label>
-                        <input type="text" id="favicon" name="favicon" value="{{ $currentFavicon }}" placeholder="images/header.png" class="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950">
+                        <input type="text" id="favicon" name="favicon" value="{{ $currentFavicon }}" placeholder="images/header.png" class="h-10 w-full rounded-lg border border-zinc-200 px-3.5 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950">
                         <p class="text-[11px] text-zinc-400">Otomatis terisi saat mengunggah file baru, atau isi path manual.</p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="favicon_bg" class="block text-xs font-semibold text-zinc-700">Background Favicon</label>
+                        <div class="relative">
+                            <select id="favicon_bg" name="favicon_bg" onchange="syncFaviconBgPreview(this.value)" class="h-10 w-full appearance-none rounded-lg border border-zinc-200 bg-white pl-3.5 pr-9 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950 cursor-pointer">
+                                <option value="transparent" @selected($currentFaviconBg === 'transparent')>Tanpa Background (Transparan)</option>
+                                <option value="white" @selected($currentFaviconBg === 'white')>Putih</option>
+                                <option value="dark" @selected($currentFaviconBg === 'dark')>Hijau Gelap</option>
+                            </select>
+                            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <p class="text-[11px] text-zinc-400">Latar belakang ikon tab browser.</p>
                     </div>
                 </div>
             </div>
@@ -111,4 +130,27 @@
     </form>
 
 </div>
+
+@push('scripts')
+<script>
+    function syncFaviconBgPreview(bg) {
+        const box = document.getElementById('favicon-preview-box');
+        if (!box) return;
+        const map = {
+            transparent: ['bg-zinc-50', 'border-dashed', 'border-zinc-300'],
+            white: ['bg-white', 'border-zinc-200'],
+            dark: ['bg-emerald-950', 'border-emerald-800'],
+        };
+        Object.values(map).flat().forEach((c) => box.classList.remove(c));
+        (map[bg] || map.transparent).forEach((c) => box.classList.add(c));
+    }
+
+    function previewFaviconUpload(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const img = document.getElementById('favicon-preview-img');
+        if (img) img.src = URL.createObjectURL(file);
+    }
+</script>
+@endpush
 @endsection

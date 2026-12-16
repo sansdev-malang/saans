@@ -6,11 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ config('glowtide.site.title') }}</title>
 <meta name="description" content="{{ config('glowtide.site.description') }}">
-@php
-    $siteFavicon = config('glowtide.site.favicon', 'images/header.png');
-    $faviconUrl = \Illuminate\Support\Str::startsWith($siteFavicon, ['http://', 'https://']) ? $siteFavicon : asset($siteFavicon);
-@endphp
-<link rel="icon" href="{{ $faviconUrl }}">
+<link rel="icon" href="{{ \App\Support\SiteFavicon::url() }}">
 <script>(function(d){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.gsap)d.classList.remove('motion')},2500)}})(document.documentElement);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
