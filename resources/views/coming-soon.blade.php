@@ -57,8 +57,7 @@
         {{-- Fallback SSR content while React hydrates --}}
         <div class="flex h-full items-center justify-center px-6 text-center">
             <div class="max-w-2xl">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300">{{ $comingSoonConfig['badgeText'] }}</p>
-                <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">{{ $comingSoonConfig['title'] }}</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-white sm:text-5xl">{{ $comingSoonConfig['title'] }}</h1>
                 @if (!empty($comingSoonConfig['subtitle']))
                     <p class="mt-4 text-sm text-zinc-300 sm:text-base">{{ $comingSoonConfig['subtitle'] }}</p>
                 @endif

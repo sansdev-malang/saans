@@ -147,35 +147,20 @@
                         <p class="text-xs text-zinc-500 mt-0.5">Teks utama dan palet warna latar belakang WebGL.</p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label for="badge_text" class="block text-xs font-semibold text-zinc-700">Label Badge</label>
-                            <input
-                                type="text"
-                                id="badge_text"
-                                name="badge_text"
-                                value="{{ $currentBadge }}"
-                                required
-                                oninput="syncCsPreview()"
-                                class="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950"
+                    <div class="space-y-1.5">
+                        <label for="shader_palette" class="block text-xs font-semibold text-zinc-700">Tema Warna Shader</label>
+                        <div class="relative">
+                            <select
+                                id="shader_palette"
+                                name="shader_palette"
+                                onchange="syncCsPreview()"
+                                class="h-10 w-full appearance-none rounded-lg border border-zinc-200 bg-white pl-3.5 pr-9 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950 cursor-pointer"
                             >
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="shader_palette" class="block text-xs font-semibold text-zinc-700">Tema Warna Shader</label>
-                            <div class="relative">
-                                <select
-                                    id="shader_palette"
-                                    name="shader_palette"
-                                    onchange="syncCsPreview()"
-                                    class="h-10 w-full appearance-none rounded-lg border border-zinc-200 bg-white pl-3.5 pr-9 text-sm text-zinc-900 shadow-2xs focus:border-zinc-950 focus:outline-hidden focus:ring-1 focus:ring-zinc-950 cursor-pointer"
-                                >
-                                    <option value="aurora" @selected($currentPalette === 'aurora')>Aurora (Hijau Zamrud &amp; Biru)</option>
-                                    <option value="nebula" @selected($currentPalette === 'nebula')>Nebula (Indigo &amp; Violet)</option>
-                                    <option value="ember" @selected($currentPalette === 'ember')>Ember (Emas &amp; Amber)</option>
-                                </select>
-                                <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                            </div>
+                                <option value="aurora" @selected($currentPalette === 'aurora')>Aurora (Hijau Zamrud &amp; Biru)</option>
+                                <option value="nebula" @selected($currentPalette === 'nebula')>Nebula (Indigo &amp; Violet)</option>
+                                <option value="ember" @selected($currentPalette === 'ember')>Ember (Emas &amp; Amber)</option>
+                            </select>
+                            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                         </div>
                     </div>
 
@@ -356,11 +341,6 @@
                                     <span class="block text-[10px] text-white/65">Sekolah Alam Anak Saleh</span>
                                 </div>
                             </div>
-
-                            <span id="cs-live-badge" class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                                <span id="cs-live-badge-text">{{ $currentBadge }}</span>
-                            </span>
 
                             <h3 id="cs-live-title" class="text-lg font-bold leading-snug text-white">
                                 {{ $currentTitle }}

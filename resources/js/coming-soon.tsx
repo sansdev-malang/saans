@@ -170,7 +170,7 @@ function ComingSoonApp({ config }: { config: ComingSoonConfig }) {
         contentWidth={720}
       >
         <div className="flex flex-col items-center text-center">
-          <div className="mb-5 inline-flex items-center gap-3">
+          <div className="mb-6 inline-flex items-center gap-3">
             <img
               src={config.logoUrl}
               alt={config.siteName}
@@ -185,23 +185,6 @@ function ComingSoonApp({ config }: { config: ComingSoonConfig }) {
               </span>
               <span className="mt-0.5 block text-[11px] text-white/70">Sekolah Alam Anak Saleh</span>
             </div>
-          </div>
-
-          <div
-            className="mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wider uppercase text-white backdrop-blur-md shadow-lg"
-            style={{ background: theme.badgeBg, borderColor: theme.badgeBorder }}
-          >
-            <span className="relative flex h-2 w-2">
-              <span
-                className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
-                style={{ backgroundColor: theme.badgeDot }}
-              />
-              <span
-                className="relative inline-flex h-2 w-2 rounded-full"
-                style={{ backgroundColor: theme.badgeDot }}
-              />
-            </span>
-            <span>{config.badgeText}</span>
           </div>
 
           <h1
