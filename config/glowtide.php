@@ -24,8 +24,7 @@ return [
         'logo' => 'images/header.png',
         'logo_bg' => 'white',
         'social_links' => [],
-        'maps_label' => 'Lihat Lokasi di Google Maps',
-        'maps_url' => '',
+        'maps_links' => [],
     ],
     'coming_soon_images' => [
         ['img' => 'images/hero.jpg', 'alt' => 'Kegiatan belajar di alam SAANS'],

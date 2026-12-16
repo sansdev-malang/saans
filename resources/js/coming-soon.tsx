@@ -8,6 +8,11 @@ interface SocialLink {
   url: string
 }
 
+interface MapsLink {
+  label: string
+  url: string
+}
+
 interface ComingSoonConfig {
   badgeText: string
   title: string
@@ -19,8 +24,7 @@ interface ComingSoonConfig {
   logoBg?: "white" | "dark" | "glass" | "transparent"
   images: EdgeBlurMarqueeImage[]
   socialLinks?: SocialLink[]
-  mapsLabel?: string
-  mapsUrl?: string
+  mapsLinks?: MapsLink[]
 }
 
 const PALETTE_THEMES: Record<
@@ -234,23 +238,30 @@ function ComingSoonApp({ config }: { config: ComingSoonConfig }) {
             </div>
           )}
 
-          {config.mapsUrl ? (
-            <div className={config.socialLinks && config.socialLinks.length > 0 ? "mt-3.5" : "mt-8"}>
-              <a
-                href={config.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:brightness-110"
-                style={{ background: theme.badgeBg, borderColor: theme.badgeBorder }}
-              >
-                <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>{config.mapsLabel || "Lihat Lokasi di Google Maps"}</span>
-              </a>
+          {config.mapsLinks && config.mapsLinks.length > 0 && (
+            <div
+              className={`flex flex-wrap items-center justify-center gap-2.5 ${
+                config.socialLinks && config.socialLinks.length > 0 ? "mt-3.5" : "mt-8"
+              }`}
+            >
+              {config.mapsLinks.map((map, idx) => (
+                <a
+                  key={`map-${idx}`}
+                  href={map.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:brightness-110"
+                  style={{ background: theme.badgeBg, borderColor: theme.badgeBorder }}
+                >
+                  <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>{map.label}</span>
+                </a>
+              ))}
             </div>
-          ) : null}
+          )}
         </div>
       </EdgeBlurMarqueeHero>
     </div>

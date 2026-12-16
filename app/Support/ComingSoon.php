@@ -25,8 +25,7 @@ class ComingSoon
             'logo' => 'images/header.png',
             'logo_bg' => 'white',
             'social_links' => [],
-            'maps_label' => 'Lihat Lokasi di Google Maps',
-            'maps_url' => '',
+            'maps_links' => [],
         ], config('glowtide.coming_soon', []));
     }
 
@@ -156,5 +155,29 @@ class ComingSoon
         return Str::startsWith($logo, ['http://', 'https://'])
             ? $logo
             : asset(ltrim(str_replace('public/', '', $logo), '/'));
+    }
+
+    /**
+     * Get the normalized list of Google Maps links for the coming soon page.
+     *
+     * @return array<int, array{label: string, url: string}>
+     */
+    public static function mapsLinks(): array
+    {
+        $settings = static::settings();
+        $links = $settings['maps_links'] ?? [];
+
+        if (is_array($links) && $links !== []) {
+            return array_values(array_filter($links, fn ($item) => ! empty($item['url']) && ! empty($item['label'])));
+        }
+
+        if (! empty($settings['maps_url'])) {
+            return [[
+                'label' => trim((string) ($settings['maps_label'] ?? '')) ?: 'Lihat Lokasi di Google Maps',
+                'url' => (string) $settings['maps_url'],
+            ]];
+        }
+
+        return [];
     }
 }

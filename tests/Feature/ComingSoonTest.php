@@ -127,8 +127,16 @@ class ComingSoonTest extends TestCase
                         'url' => 'https://instagram.com/saansmalang',
                     ],
                 ],
-                'maps_label' => 'Lokasi SAANS Malang',
-                'maps_url' => 'https://maps.google.com/?q=SAANS+Malang',
+                'maps_links' => [
+                    [
+                        'label' => 'Kampus PAUD',
+                        'url' => 'https://maps.google.com/?q=SAANS+PAUD',
+                    ],
+                    [
+                        'label' => 'Kampus SD & SMP',
+                        'url' => 'https://maps.google.com/?q=SAANS+SD+SMP',
+                    ],
+                ],
             ]);
 
         $response->assertRedirect('/admin/coming-soon');
@@ -143,8 +151,9 @@ class ComingSoonTest extends TestCase
         $this->assertCount(1, $saved['social_links']);
         $this->assertSame('instagram', $saved['social_links'][0]['platform']);
         $this->assertSame('https://instagram.com/saansmalang', $saved['social_links'][0]['url']);
-        $this->assertSame('Lokasi SAANS Malang', $saved['maps_label']);
-        $this->assertSame('https://maps.google.com/?q=SAANS+Malang', $saved['maps_url']);
+        $this->assertCount(2, $saved['maps_links']);
+        $this->assertSame('Kampus PAUD', $saved['maps_links'][0]['label']);
+        $this->assertSame('https://maps.google.com/?q=SAANS+SD+SMP', $saved['maps_links'][1]['url']);
     }
 
     public function test_admin_can_update_coming_soon_gallery_independently(): void
