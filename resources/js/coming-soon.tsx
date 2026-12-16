@@ -132,6 +132,7 @@ function ComingSoonApp({ config }: { config: ComingSoonConfig }) {
         images={config.images}
         rows={3}
         speed={32}
+        respectReducedMotion={false}
         draggable
         hoverPause={false}
         cardWidth={340}

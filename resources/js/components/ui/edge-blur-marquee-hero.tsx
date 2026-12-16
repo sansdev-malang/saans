@@ -40,6 +40,8 @@ export interface EdgeBlurMarqueeHeroProps {
   repeatRows?: boolean
   /** Drift speed in px per second (0 = still). */
   speed?: number
+  /** Pause automatic drift/wobble when OS "Reduce Motion" is enabled. */
+  respectReducedMotion?: boolean
   /** Drag or swipe the rows (flick to throw them). */
   draggable?: boolean
   /** A drag moves the row under the pointer, or all rows together. */
@@ -151,7 +153,7 @@ function useReducedMotion() {
 
 // True while at least a sliver of the element is on screen.
 function useInView(ref: React.RefObject<HTMLElement | null>) {
-  const [inView, setInView] = useState(false)
+  const [inView, setInView] = useState(true)
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -417,6 +419,7 @@ export function EdgeBlurMarqueeHero({
   directions = ["ltr", "rtl", "ltr"],
   repeatRows = false,
   speed = 36,
+  respectReducedMotion = true,
   draggable = true,
   dragMode = "row",
   hoverPause = false,
@@ -463,6 +466,7 @@ export function EdgeBlurMarqueeHero({
   style,
 }: EdgeBlurMarqueeHeroProps) {
   const reduceMotion = useReducedMotion()
+  const shouldReduceMotion = respectReducedMotion && reduceMotion
   const hintId = "ebm-hint-" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const rowCount = clamp(Math.round(rows || 3), 1, 3)
 
@@ -614,9 +618,9 @@ export function EdgeBlurMarqueeHero({
     counts,
     offsets,
     dirs: directions,
-    speed: reduceMotion ? 0 : speed,
+    speed: shouldReduceMotion ? 0 : speed,
     hoverPause,
-    wobble: reduceMotion ? 0 : wobble,
+    wobble: shouldReduceMotion ? 0 : wobble,
     edgeSpan,
     repeatRows,
     sharp,
