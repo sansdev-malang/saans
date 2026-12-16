@@ -4,11 +4,15 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FlayerController as AdminFlayerController;
+use App\Http\Controllers\FlayerController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 // Website Public Landing Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/flayer', [FlayerController::class, 'index'])->name('flayers.index');
+Route::get('/flayer/{slug}', [FlayerController::class, 'show'])->name('flayers.show');
 
 // Admin Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -57,4 +61,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/account', [AccountController::class, 'edit'])->name('account');
     Route::post('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::post('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');
+
+    Route::resource('flayers', AdminFlayerController::class)->except(['show']);
+    Route::post('/flayers/{flayer}/toggle', [AdminFlayerController::class, 'toggle'])->name('flayers.toggle');
 });
