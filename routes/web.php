@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 // Website Public Landing Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/coming-soon', [HomeController::class, 'comingSoon'])->name('coming-soon.public');
 Route::get('/flayer', [FlayerController::class, 'index'])->name('flayers.index');
 Route::get('/flayer/{slug}', [FlayerController::class, 'show'])->name('flayers.show');
 

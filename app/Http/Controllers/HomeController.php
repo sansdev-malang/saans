@@ -19,4 +19,16 @@ class HomeController extends Controller
 
         return view('home');
     }
+
+    /**
+     * Permanently render the coming soon / info hub page regardless of toggle state.
+     */
+    public function comingSoon(): View
+    {
+        return view('coming-soon', [
+            'comingSoon' => ComingSoon::settings(),
+            'site' => config('glowtide.site', []),
+            'isPreview' => false,
+        ]);
+    }
 }

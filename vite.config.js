@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/coming-soon.tsx',
+                'resources/js/coming-soon-qr.ts',
                 'resources/js/flayer-viewer.tsx',
             ],
             refresh: true,

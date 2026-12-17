@@ -215,4 +215,34 @@ class ComingSoonTest extends TestCase
 
         @unlink(public_path($saved['logo']));
     }
+
+    public function test_permanent_coming_soon_route_works_even_when_home_toggle_is_disabled(): void
+    {
+        config([
+            'glowtide.coming_soon' => [
+                'enabled' => false,
+                'title' => 'Info Resmi SAANS',
+                'subtitle' => 'Halaman permanen untuk QR Code.',
+                'shader_palette' => 'aurora',
+            ],
+        ]);
+
+        // Home renders normal landing page when disabled
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertViewIs('home');
+
+        // Dedicated permanent URL still renders coming-soon page
+        $this->get('/coming-soon')
+            ->assertStatus(200)
+            ->assertViewIs('coming-soon')
+            ->assertSee('Info Resmi SAANS');
+
+        // Admin page renders permanent QR container
+        $this->actingAs($this->admin)
+            ->get('/admin/coming-soon')
+            ->assertStatus(200)
+            ->assertSee('cs-qr-container')
+            ->assertSee('/coming-soon');
+    }
 }

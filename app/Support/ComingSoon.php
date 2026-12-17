@@ -173,7 +173,7 @@ class ComingSoon
 
         if (! empty($settings['maps_url'])) {
             return [[
-                'label' => trim((string) ($settings['maps_label'] ?? '')) ?: 'Lihat Lokasi di Google Maps',
+                'label' => trim((string) ($settings['maps_label'] ?? '')) ?: 'Ulasan Google',
                 'url' => (string) $settings['maps_url'],
             ]];
         }
